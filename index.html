@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حلويات أحمد أبو قصيدو - طولكرم</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 234, 167, 0.1) 0%, transparent 50%);
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 50%, #feca57 100%);
+            color: white;
+            padding: 25px 20px;
+            box-shadow: 0 10px 40px rgba(255, 107, 107, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 4px solid #feca57;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .logo h1 {
+            font-size: 32px;
+            font-weight: 900;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+
+        .logo p {
+            font-size: 16px;
+            opacity: 0.95;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: white;
+            color: #ff6b6b;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255,255,255,0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 2px solid white;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: #ff6b6b;
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 35px;
+            margin-top: 40px;
+        }
+
+        .product-card {
+            background: linear-gradient(145deg, #2d2d44, #252538);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 
+                0 10px 40px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            opacity: 0;
+            transition: opacity 0.5s;
+            z-index: 0;
+            border-radius: 25px;
+        }
+
+        .product-card:hover::before {
+            opacity: 0.15;
+        }
+
+        .product-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 
+                0 20px 60px rgba(255, 107, 107, 0.4),
+                0 0 0 3px #ff6b6b;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.5s;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.1);
+        }
+
+        .product-info {
+            padding: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-order {
+            width: 100%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 50%, #feca57 100%);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-order:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.6);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #2d2d44, #252538);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 550px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 35px;
+            cursor: pointer;
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: #ff6b6b;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-content h2 {
+            color: #feca57;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 900;
+            text-shadow: 0 2px 10px rgba(254, 202, 87, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #feca57;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            border-radius: 15px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-family: inherit;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Admin Panel */
+        .admin-login {
+            text-align: center;
+        }
+
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .order-card {
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            transition: all 0.3s;
+        }
+
+        .order-card:hover {
+            border-color: #ff6b6b;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        .order-card h4 {
+            color: #feca57;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .order-card p {
+            color: #ddd;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .order-card p strong {
+            color: #ff6b6b;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-accept {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-accept:hover {
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #f44336, #e53935);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-reject:hover {
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.4);
+        }
+
+        .order-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-top: 15px;
+            border: 3px solid #ff6b6b;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Contact & Prices */
+        .info-section {
+            background: linear-gradient(145deg, #2d2d44, #252538);
+            border-radius: 25px;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: 
+                0 10px 40px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .info-section h2 {
+            color: #feca57;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 30px;
+            font-weight: 900;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .price-item:hover {
+            border-color: #ff6b6b;
+            transform: translateX(-5px);
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .price-item span:first-child {
+            font-weight: 700;
+            color: white;
+            font-size: 16px;
+        }
+
+        .price-item span:last-child {
+            color: #feca57;
+            font-weight: 900;
+            font-size: 18px;
+        }
+
+        .contact-info {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .contact-info p {
+            margin: 15px 0;
+            font-size: 18px;
+            color: white;
+        }
+
+        .contact-info p strong {
+            color: #feca57;
+        }
+
+        .contact-info a {
+            color: #ff6b6b;
+            text-decoration: none;
+            font-weight: 900;
+            transition: all 0.3s;
+        }
+
+        .contact-info a:hover {
+            color: #feca57;
+            text-shadow: 0 0 10px rgba(254, 202, 87, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 25px;
+            }
+
+            .logo h1 {
+                font-size: 26px;
+            }
+
+            .modal-content {
+                padding: 30px 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                padding: 10px 18px;
+                font-size: 14px;
+            }
+
+            .logo h1 {
+                font-size: 22px;
+            }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .status-pending {
+            background: #feca57;
+            color: #1a1a2e;
+        }
+
+        .status-accepted {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .status-rejected {
+            background: #f44336;
+            color: white;
+        }
+
+        .product-selected-image {
+            width: 100%;
+            max-width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin: 20px auto;
+            display: block;
+            border: 3px solid #ff6b6b;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Scrollbar Styles */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #feca57, #ff6b6b);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <h1>🧁 حلويات أحمد أبو قصيدو</h1>
+                <p>الأصالة والجودة في كل قطعة</p>
+            </div>
+            <div class="header-buttons">
+                <button class="btn btn-primary" onclick="showPrices()">الأسعار</button>
+                <button class="btn btn-secondary" onclick="showContact()">تواصل معنا</button>
+                <button class="btn btn-secondary" onclick="showAdmin()">العمال</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('orderModal')">×</button>
+            <h2>📝 إرسال الطلب</h2>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label>الكمية (كيلو):</label>
+                    <input type="number" id="quantity" min="0.5" step="0.5" placeholder="أدخل الكمية بالكيلو" required>
+                </div>
+                <div class="form-group">
+                    <label>الاسم الكامل:</label>
+                    <input type="text" id="customerName" placeholder="أدخل اسمك الكامل" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف:</label>
+                    <input type="tel" id="customerPhone" placeholder="05XXXXXXXX" required>
+                </div>
+                <div class="form-group">
+                    <label>العنوان:</label>
+                    <textarea id="customerAddress" rows="3" placeholder="أدخل عنوانك بالتفصيل" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات إضافية:</label>
+                    <textarea id="customerNotes" rows="2" placeholder="أي ملاحظات أو طلبات خاصة (اختياري)"></textarea>
+                </div>
+                <button type="submit" class="btn-order">✅ إرسال الطلب</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('adminModal')">×</button>
+            <div class="admin-login" id="adminLogin">
+                <h2>🔐 تسجيل دخول العمال</h2>
+                <div class="form-group">
+                    <label>كلمة السر:</label>
+                    <input type="password" id="adminPassword">
+                </div>
+                <button class="btn-order" onclick="adminLogin()">دخول</button>
+            </div>
+            <div class="admin-panel" id="adminPanel">
+                <h2>📋 لوحة الطلبات</h2>
+                <div id="ordersList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prices Modal -->
+    <div class="modal" id="pricesModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('pricesModal')">×</button>
+            <div class="info-section">
+                <h2>💰 قائمة الأسعار</h2>
+                <div class="price-item">
+                    <span>الغريبة (الكيلو)</span>
+                    <span>25 شيكل</span>
+                </div>
+                <div class="price-item">
+                    <span>معمول بالعجوة (الكيلو)</span>
+                    <span>30 شيكل</span>
+                </div>
+                <div class="price-item">
+                    <span>معمول بالجوز (الكيلو)</span>
+                    <span>35 شيكل</span>
+                </div>
+                <div class="price-item">
+                    <span>كعك بالراحة (الكيلو)</span>
+                    <span>35 شيكل</span>
+                </div>
+                <p style="text-align: center; margin-top: 20px; color: #f44336; font-weight: bold;">
+                    * السعر غير شامل التوصيل
+                </p>
+                <p style="text-align: center; margin-top: 10px; color: #667eea;">
+                    📍 التوصيل في جميع أنحاء طولكرم
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div class="modal" id="contactModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('contactModal')">×</button>
+            <div class="info-section">
+                <h2>📞 تواصل معنا</h2>
+                <div class="contact-info">
+                    <p><strong>صاحب العمل:</strong> أحمد أبو قصيدو</p>
+                    <p><strong>رقم الهاتف:</strong> <a href="tel:0569191057">0569191057</a></p>
+                    <p><strong>الموقع:</strong> اكتابا - طولكرم</p>
+                    <p style="margin-top: 20px; color: #667eea;">
+                        📍 نقدم خدمة التوصيل في جميع أنحاء طولكرم
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            databaseURL: "https://asdw-a6d7f-default-rtdb.firebaseio.com/"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Products Data with external image URLs
+        const products = [
+            {
+                id: 1,
+                image: 'https://i.postimg.cc/JzYhjQf2/Screenshot-26.png'
+            },
+            {
+                id: 2,
+                image: 'https://i.postimg.cc/5N3y2JnN/Screenshot-28.png'
+            },
+            {
+                id: 3,
+                image: 'https://i.postimg.cc/XN5y3tR0/Screenshot-33.png'
+            },
+            {
+                id: 4,
+                image: 'https://i.postimg.cc/ZKZ0mnPr/Screenshot-29.png'
+            },
+            {
+                id: 5,
+                image: 'https://i.postimg.cc/Hn0x51mx/Screenshot-30.png'
+            },
+            {
+                id: 6,
+                image: 'https://i.postimg.cc/zBg3zRPc/Screenshot-31.png'
+            },
+            {
+                id: 7,
+                image: 'https://i.postimg.cc/L89qt5n1/Screenshot-32.png'
+            },
+            {
+                id: 8,
+                image: 'https://i.postimg.cc/XN5y3tR0/Screenshot-33.png'
+            },
+            {
+                id: 9,
+                image: 'https://i.postimg.cc/mgB9mV6h/Screenshot-34.png'
+            },
+            {
+                id: 10,
+                image: 'https://i.postimg.cc/t4cXs46d/Screenshot-18.png'
+            },
+            {
+                id: 11,
+                image: 'https://i.postimg.cc/XJS4g1Qh/Screenshot-20.png'
+            },
+            {
+                id: 12,
+                image: 'https://i.postimg.cc/XJS4g1Qh/Screenshot-20.png'
+            },
+            {
+                id: 13,
+                image: 'https://i.postimg.cc/CMCLcYy8/Screenshot-22.png'
+            },
+            {
+                id: 14,
+                image: 'https://i.postimg.cc/CMCLcYy8/Screenshot-22.png'
+            },
+            {
+                id: 15,
+                image: 'https://i.postimg.cc/ZnmYJsNz/Screenshot-24.png'
+            },
+            {
+                id: 16,
+                image: 'https://i.postimg.cc/ZnmYJsNz/Screenshot-24.png'
+            },
+            {
+                id: 17,
+                image: 'https://i.postimg.cc/g0fkT2kj/Screenshot-25.png'
+            }
+        ];
+
+        let selectedProduct = null;
+        let currentUserOrderId = null; // لتتبع طلب المستخدم الحالي
+
+        // Initialize Products
+        function initProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(product => `
+                <div class="product-card" onclick="openOrderModal(${product.id})">
+                    <img src="${product.image}" alt="حلويات" class="product-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22320%22%3E%3Crect fill=%22%23ddd%22 width=%22300%22 height=%22320%22/%3E%3Ctext fill=%22%23999%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-family=%22Arial%22 font-size=%2220%22%3E🧁 حلويات%3C/text%3E%3C/svg%3E'">
+                    <div class="product-info">
+                        <button class="btn-order" onclick="event.stopPropagation(); openOrderModal(${product.id})">🛒 اطلب الآن</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Open Order Modal
+        function openOrderModal(productId) {
+            selectedProduct = products.find(p => p.id === productId);
+            
+            // Show product image in modal
+            const existingImage = document.querySelector('.product-selected-image');
+            if (existingImage) {
+                existingImage.remove();
+            }
+            
+            const modalContent = document.querySelector('#orderModal .modal-content');
+            const formElement = document.getElementById('orderForm');
+            const img = document.createElement('img');
+            img.src = selectedProduct.image;
+            img.className = 'product-selected-image';
+            img.alt = 'المنتج المحدد';
+            modalContent.insertBefore(img, formElement);
+            
+            document.getElementById('orderModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+            
+            if (modalId === 'orderModal') {
+                document.getElementById('orderForm').reset();
+                const img = document.querySelector('.product-selected-image');
+                if (img) img.remove();
+            }
+            if (modalId === 'adminModal') {
+                document.getElementById('adminLogin').style.display = 'block';
+                document.getElementById('adminPanel').classList.remove('active');
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+
+        // Submit Order to Firebase
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const orderId = Date.now();
+            const order = {
+                id: orderId,
+                productId: selectedProduct.id,
+                productImage: selectedProduct.image,
+                quantity: document.getElementById('quantity').value,
+                customerName: document.getElementById('customerName').value,
+                customerPhone: document.getElementById('customerPhone').value,
+                customerAddress: document.getElementById('customerAddress').value,
+                customerNotes: document.getElementById('customerNotes').value,
+                status: 'pending',
+                date: new Date().toLocaleString('ar-PS'),
+                timestamp: Date.now()
+            };
+
+            // حفظ الطلب في Firebase
+            database.ref('orders/' + orderId).set(order)
+                .then(() => {
+                    // حفظ معرف الطلب في المتصفح للتحقق من الحالة لاحقاً
+                    currentUserOrderId = orderId;
+                    localStorage.setItem('userOrderId', orderId);
+                    
+                    // البدء في مراقبة حالة الطلب
+                    monitorOrderStatus(orderId);
+                    
+                    // Show success message
+                    const successMsg = document.createElement('div');
+                    successMsg.style.cssText = `
+                        position: fixed;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        background: linear-gradient(135deg, #4CAF50, #45a049);
+                        color: white;
+                        padding: 30px 50px;
+                        border-radius: 20px;
+                        font-size: 20px;
+                        font-weight: bold;
+                        z-index: 10000;
+                        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+                        text-align: center;
+                    `;
+                    successMsg.innerHTML = '✅<br>تم إرسال طلبك بنجاح!<br>سنتواصل معك قريباً<br><small style="font-size: 14px; opacity: 0.9;">سيتم إشعارك عند قبول الطلب</small>';
+                    document.body.appendChild(successMsg);
+                    
+                    setTimeout(() => {
+                        successMsg.remove();
+                        closeModal('orderModal');
+                    }, 3000);
+                })
+                .catch((error) => {
+                    alert('❌ حدث خطأ في إرسال الطلب. حاول مرة أخرى.');
+                    console.error('Error:', error);
+                });
+        });
+
+        // مراقبة حالة الطلب وإرسال إشعار عند القبول
+        function monitorOrderStatus(orderId) {
+            const orderRef = database.ref('orders/' + orderId);
+            
+            orderRef.on('value', (snapshot) => {
+                const order = snapshot.val();
+                if (order && order.status === 'accepted') {
+                    // إظهار إشعار القبول
+                    showAcceptanceNotification();
+                    // إيقاف المراقبة بعد القبول
+                    orderRef.off();
+                }
+            });
+        }
+
+        // إظهار إشعار قبول الطلب
+        function showAcceptanceNotification() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #4CAF50, #45a049);
+                color: white;
+                padding: 25px 40px;
+                border-radius: 20px;
+                font-size: 18px;
+                font-weight: bold;
+                z-index: 10000;
+                box-shadow: 0 20px 60px rgba(76, 175, 80, 0.5);
+                text-align: center;
+                animation: slideInRight 0.5s ease-out;
+            `;
+            notification.innerHTML = `
+                <div style="font-size: 40px; margin-bottom: 10px;">🎉</div>
+                <div style="font-size: 22px; margin-bottom: 5px;">تم قبول طلبك!</div>
+                <div style="font-size: 14px; opacity: 0.9;">سنتواصل معك قريباً لتأكيد التوصيل</div>
+            `;
+            
+            // إضافة أنيميشن
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideInRight {
+                    from {
+                        transform: translateX(400px);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(notification);
+            
+            // تشغيل صوت (اختياري)
+            if ('vibrate' in navigator) {
+                navigator.vibrate([200, 100, 200]);
+            }
+            
+            // إزالة الإشعار بعد 5 ثواني
+            setTimeout(() => {
+                notification.style.animation = 'slideInRight 0.5s ease-out reverse';
+                setTimeout(() => notification.remove(), 500);
+            }, 5000);
+        }
+
+        // عند تحميل الصفحة، التحقق من وجود طلب سابق ومراقبته
+        window.addEventListener('DOMContentLoaded', function() {
+            initProducts();
+            
+            const savedOrderId = localStorage.getItem('userOrderId');
+            if (savedOrderId) {
+                // التحقق من حالة الطلب
+                database.ref('orders/' + savedOrderId).once('value', (snapshot) => {
+                    const order = snapshot.val();
+                    if (order && order.status === 'pending') {
+                        // مراقبة الطلب إذا كان لا يزال قيد الانتظار
+                        monitorOrderStatus(savedOrderId);
+                    }
+                });
+            }
+        });
+
+        // Show Admin
+        function showAdmin() {
+            document.getElementById('adminModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Admin Login
+        function adminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === '12345876') {
+                document.getElementById('adminLogin').style.display = 'none';
+                document.getElementById('adminPanel').classList.add('active');
+                loadOrders();
+            } else {
+                alert('❌ كلمة السر غير صحيحة');
+            }
+        }
+
+        // Load Orders from Firebase
+        function loadOrders() {
+            const ordersList = document.getElementById('ordersList');
+            ordersList.innerHTML = '<p style="text-align: center; color: #999; font-size: 18px; padding: 40px;">جاري تحميل الطلبات...</p>';
+            
+            database.ref('orders').orderByChild('status').equalTo('pending').on('value', (snapshot) => {
+                const orders = [];
+                snapshot.forEach((childSnapshot) => {
+                    orders.push(childSnapshot.val());
+                });
+                
+                if (orders.length === 0) {
+                    ordersList.innerHTML = '<p style="text-align: center; color: #999; font-size: 18px; padding: 40px;">لا توجد طلبات جديدة</p>';
+                    return;
+                }
+
+                // ترتيب الطلبات من الأحدث للأقدم
+                orders.sort((a, b) => b.timestamp - a.timestamp);
+
+                ordersList.innerHTML = orders.map(order => `
+                    <div class="order-card">
+                        <h4>📦 طلب رقم: ${order.id}</h4>
+                        <img src="${order.productImage}" class="order-image" alt="المنتج">
+                        <p><strong>الكمية:</strong> ${order.quantity} كيلو</p>
+                        <p><strong>الاسم:</strong> ${order.customerName}</p>
+                        <p><strong>الهاتف:</strong> <a href="tel:${order.customerPhone}" style="color: #feca57;">${order.customerPhone}</a></p>
+                        <p><strong>العنوان:</strong> ${order.customerAddress}</p>
+                        <p><strong>الملاحظات:</strong> ${order.customerNotes || 'لا يوجد'}</p>
+                        <p><strong>التاريخ:</strong> ${order.date}</p>
+                        <div class="order-actions">
+                            <button class="btn btn-accept" onclick="acceptOrder(${order.id})">✅ قبول الطلب</button>
+                            <button class="btn btn-reject" onclick="rejectOrder(${order.id})">❌ رفض الطلب</button>
+                        </div>
+                    </div>
+                `).join('');
+            });
+        }
+
+        // Accept Order in Firebase
+        function acceptOrder(orderId) {
+            database.ref('orders/' + orderId).update({
+                status: 'accepted',
+                acceptedAt: new Date().toLocaleString('ar-PS')
+            })
+            .then(() => {
+                alert('✅ تم قبول الطلب بنجاح! تم إرسال إشعار للعميل');
+                loadOrders();
+            })
+            .catch((error) => {
+                alert('❌ حدث خطأ في قبول الطلب');
+                console.error('Error:', error);
+            });
+        }
+
+        // Reject Order in Firebase
+        function rejectOrder(orderId) {
+            if (confirm('هل أنت متأكد من رفض هذا الطلب؟')) {
+                database.ref('orders/' + orderId).update({
+                    status: 'rejected',
+                    rejectedAt: new Date().toLocaleString('ar-PS')
+                })
+                .then(() => {
+                    alert('❌ تم رفض الطلب');
+                    loadOrders();
+                })
+                .catch((error) => {
+                    alert('❌ حدث خطأ في رفض الطلب');
+                    console.error('Error:', error);
+                });
+            }
+        }
+
+        // Show Prices
+        function showPrices() {
+            document.getElementById('pricesModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Show Contact
+        function showContact() {
+            document.getElementById('contactModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    modal.classList.remove('active');
+                });
+                document.body.style.overflow = 'auto';
+            }
+        }
+    </script>
+</body>
+</html>
